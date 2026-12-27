@@ -30,6 +30,7 @@
     background-image:radial-gradient(1200px 600px at 50% -10%,rgba(255,255,255,0.05),transparent 60%);
     -webkit-text-size-adjust:100%;
   }
+  body.fs-active{background:#000;overflow:hidden;}
   .wrap{max-width:1040px;margin:0 auto;padding:24px 16px 12px;}
 
   header.top{display:flex;align-items:center;gap:14px;margin:8px 0 26px;}
@@ -52,18 +53,7 @@
     background:rgba(255,255,255,0.05);letter-spacing:.3px;
     transition:border-color .3s var(--ease),background .3s var(--ease);
   }
-  textarea#input::placeholder{color:#6a6a6a;}
   textarea#input:focus{outline:none;border-color:var(--border-2);background:rgba(255,255,255,0.08);}
-
-  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
-  .opt{
-    display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.5px;color:var(--sub);
-    cursor:pointer;user-select:none;min-height:36px;padding:0 14px;border-radius:var(--pill);
-    background:var(--glass);border:1px solid var(--border);
-    transition:background .25s var(--ease),transform .25s var(--ease);
-  }
-  .opt:hover{background:var(--glass-2);}
-  .opt input{width:16px;height:16px;accent-color:#ffffff;cursor:pointer;}
 
   .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;}
   button{
@@ -103,6 +93,14 @@
   .player-foot b{color:var(--ink);font-weight:600;}
   .pill-badge{font-size:12px;letter-spacing:.6px;color:var(--muted);padding:5px 13px;border-radius:var(--pill);background:var(--glass);border:1px solid var(--border);}
 
+  /* 全屏自适应：哔哩哔哩官方播放器全屏按钮触发后，播放器与网页填满整个屏幕自适应观看 */
+  .frame-box iframe:fullscreen,.frame-box iframe:-webkit-full-screen,.frame-box iframe:-moz-full-screen,.frame-box iframe:-ms-fullscreen{
+    width:100vw!important;height:100vh!important;
+  }
+  .frame-box.is-full{
+    position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;z-index:2147483600;border-radius:0;margin:0;
+  }
+
   .hist .hist-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.6px;color:var(--sub);}
   .hist .hist-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
   .hist span.chip{
@@ -133,7 +131,7 @@
     button{width:100%;}
   }
   @media (prefers-reduced-motion: reduce){
-    .opt,button,.hist span.chip,textarea#input{transition:none;}
+    button,textarea#input,.hist span.chip{transition:none;}
   }
 </style>
 </head>
@@ -147,18 +145,13 @@
     </svg>
     <div>
       <h1 class="title">哔哩哔哩视频播放器</h1>
-      <p class="subtitle">粘贴链接、带文字的分享口令或输入 BV / AV 号，自动识别并播放</p>
+      <p class="subtitle">粘贴链接、分享口令、b23.tv 短链或输入 BV / AV 号，自动识别并播放</p>
     </div>
   </header>
 
   <section class="card">
     <label class="fl" for="input">输入视频链接 / 文字 / BV号 / AV号</label>
-    <textarea id="input" placeholder="粘贴 B 站视频链接、带文字的分享口令，或直接输入 BV 号 / AV 号，识别成功后自动跳转播放" aria-label="视频链接或编号输入框"></textarea>
-
-    <div class="row">
-      <label class="opt"><input type="checkbox" id="optDanmaku"> 开启弹幕</label>
-      <label class="opt"><input type="checkbox" id="optMuted"> 静音播放</label>
-    </div>
+    <textarea id="input" aria-label="视频链接或编号输入框" aria-describedby="status"></textarea>
 
     <div class="btns">
       <button class="btn-primary" id="btnPlay" type="button">开始播放</button>
@@ -190,10 +183,11 @@
   <details class="help">
     <summary>使用说明与支持的格式</summary>
     <ul>
-      <li>支持 <code>BV号</code>（如 <code>BV1GJ411x7h7</code>）与 <code>AV号</code>（如 <code>av170001</code>）。</li>
-      <li>支持完整链接，会从整段文字中自动识别 <code>bilibili.com/video/...</code> 地址。</li>
-      <li>链接中带 <code>?p=3</code> 可指定分 P，或在 BV 号后另写 <code>p=2</code> 指定分 P。</li>
-      <li>粘贴或输入内容后，识别成功会自动跳转到播放器并载入视频。</li>
+      <li>支持 <code>BV号</code>（如 <code>BV1GJ411x7h7</code>，大小写原样保留）与 <code>AV号</code>（如 <code>av170001</code>）。</li>
+      <li>支持任意 <code>bilibili.com</code> 视频链接（含 <code>www</code> / <code>m.</code> 等子域），会从整段文字中自动找出视频地址与编号。</li>
+      <li>支持 <code>b23.tv</code> 分享短链，以及形如【视频标题-哔哩哔哩】 https://b23.tv/xxxx 的分享口令；短链会自动联网解析出原视频长链与 BV 号。</li>
+      <li>链接中带 <code>?p=3</code> 可指定分 P，或在编号后另写 <code>p=2</code> 指定分 P。</li>
+      <li>点击播放器右下角的全屏按钮即可全屏观看，网页会自动自适应铺满整个屏幕。</li>
       <li>播放器由哔哩哔哩官方提供（player.bilibili.com），需联网加载；视频本身受 B 站访问策略限制。</li>
     </ul>
   </details>
@@ -205,47 +199,139 @@
 (function(){
   "use strict";
 
-  function parseInput(raw){
+  function extractId(raw){
     var text = (raw || '').trim();
-    var info = { bvid:null, aid:null, page:null, ok:false, source:null };
+    var info = { bvid:null, aid:null, page:null, ok:false, source:null, shortUrl:null, longUrl:null };
     if(!text) return info;
 
-    var url = text.match(/https?:\/\/[\w.-]*bilibili\.com\/(?:m\/)?video\/(BV[0-9A-Za-z]+|av\d+)/i);
+    function grabPage(scope){
+      var m = scope.match(/[?&]p=(\d+)/i) || scope.match(/\bp\s*[:=]\s*(\d+)/i);
+      if(m){ var n = parseInt(m[1],10); if(n>0) return n; }
+      return null;
+    }
+
+    // 1) 任意 bilibili.com 视频链接中的 BV / av 编号
+    var url = text.match(/https?:\/\/[\w.-]*bilibili\.com\/[\w\/\-?=&#%]*?(BV[0-9A-Za-z]{10}|av\d+)/i);
     if(url){
-      var idp = url[1];
-      if(/^av/i.test(idp)) info.aid = idp.replace(/^av/i,''); else info.bvid = idp;
-      var tail = text.slice(url.index);
-      var pm = tail.match(/[?&]p=(\d+)/i);
-      if(pm) info.page = parseInt(pm[1],10);
+      var idp = url[0];
+      var idm = idp.match(/(BV[0-9A-Za-z]{10}|av\d+)/i);
+      var idv = idm ? idm[1] : url[1];
+      if(/^av/i.test(idv)) info.aid = idv.replace(/^av/i,''); else info.bvid = idv;
+      info.longUrl = idp;
+      info.page = grabPage(text);
       info.source = 'link';
     }
 
+    // 2) b23.tv 分享短链（需联网解析）
     if(!info.bvid && !info.aid){
-      var bm = text.match(/(BV[0-9A-Za-z]{10})/i);
-      if(bm){ info.bvid = bm[1]; info.source='bv'; var p1=text.match(/p=(\d+)/i); if(p1)info.page=parseInt(p1[1],10); }
+      var s = text.match(/https?:\/\/b23\.tv\/[A-Za-z0-9]+/i);
+      if(s){ info.shortUrl = s[0]; info.source = 'short'; }
     }
+
+    // 3) 裸 BV 号（大小写敏感，原样保留）
+    if(!info.bvid && !info.aid){
+      var bm = text.match(/BV[0-9A-Za-z]{10}/);
+      if(bm){ info.bvid = bm[0]; info.source='bv'; info.page = grabPage(text); }
+    }
+    // 4) 裸 AV 号
     if(!info.bvid && !info.aid){
       var am = text.match(/\bav(\d+)\b/i);
-      if(am){ info.aid = am[1]; info.source='av'; var p2=text.match(/p=(\d+)/i); if(p2)info.page=parseInt(p2[1],10); }
+      if(am){ info.aid = am[1]; info.source='av'; info.page = grabPage(text); }
     }
-    if(info.page !== null && (info.page<1 || isNaN(info.page))) info.page = null;
+
     info.ok = !!(info.bvid || info.aid);
     return info;
   }
 
-  function buildSrc(info, opts){
+  // 从一段文本（可能是最终长链 URL 或重定向后的网页正文）中抽取 BV / AV / 分 P
+  function scanForId(text, finalUrl){
+    var out = { bvid:null, aid:null, page:null };
+    var host = finalUrl || text || '';
+    var found = extractId(host);
+    out.bvid = found.bvid; out.aid = found.aid; out.page = found.page;
+    if(!out.bvid && !out.aid){
+      found = extractId(text || '');
+      out.bvid = found.bvid; out.aid = found.aid;
+      if(!out.page) out.page = found.page;
+    }
+    if(!out.bvid){
+      var b = (text||'').match(/"bvid"\s*:\s*"(BV[0-9A-Za-z]{10})"/i) || (text||'').match(/\/(BV[0-9A-Za-z]{10})/) || (text||'').match(/(BV[0-9A-Za-z]{10})/);
+      if(b) out.bvid = b[1];
+    }
+    if(!out.aid){
+      var a = (text||'').match(/"aid"\s*:\s*(\d+)/i);
+      if(a) out.aid = a[1];
+    }
+    if(!out.page){
+      var pm = host.match(/[?&]p=(\d+)/i) || (text||'').match(/"page"\s*:\s*(\d+)/i);
+      if(pm){ var n = parseInt(pm[1],10); if(n>0) out.page = n; }
+    }
+    return out;
+  }
+
+  // 短链解析：依次尝试多个公共代理，自动跟随重定向拿到原视频长链与 BV 号
+  function parseShort(short, cb){
+    var done = false;
+    function finish(res){ if(!done){ done = true; cb(res); } }
+    var proxies = [
+      { json:true,  url:function(u){ return 'https://api.allorigins.win/get?url=' + encodeURIComponent(u); } },
+      { json:false, url:function(u){ return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); } },
+      { json:false, url:function(u){ return 'https://corsproxy.io/?' + encodeURIComponent(u); } },
+      { json:true,  url:function(u){ return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); } }
+    ];
+    var idx = 0;
+
+    function tryNext(){
+      if(idx >= proxies.length){ finish({ ok:false, err:'all-failed' }); return; }
+      var p = proxies[idx++];
+      var ctrl = null;
+      try{ if('AbortController' in window) ctrl = new AbortController(); }catch(e){ ctrl = null; }
+      var opts = { credentials:'omit', redirect:'follow' };
+      if(ctrl) opts.signal = ctrl.signal;
+      var to = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} tryNext(); }, 12000);
+
+      fetch(p.url(short), opts)
+        .then(function(r){ return r.text(); })
+        .then(function(body){
+          clearTimeout(to);
+          var finalUrl = '', content = body;
+          if(p.json){
+            try{
+              var j = JSON.parse(body);
+              if(j && j.status && j.status.url) finalUrl = String(j.status.url);
+              if(j && j.contents != null) content = String(j.contents);
+            }catch(e){ content = body; }
+          } else {
+            // 非 json 代理：尝试从返回内容中找重定向后的真实链接
+            var mm = String(content).match(/https?:\/\/[\w.-]*bilibili\.com\/video\/(BV[0-9A-Za-z]{10}|av\d+)[^"'<\s]*/i);
+            if(mm) finalUrl = mm[0];
+          }
+          var id = scanForId(content, finalUrl);
+          if(id.bvid || id.aid){
+            finish({ ok:true, bvid:id.bvid, aid:id.aid, page:id.page, source:'short', longUrl:finalUrl || null });
+          } else {
+            tryNext();
+          }
+        })
+        .catch(function(){ clearTimeout(to); tryNext(); });
+    }
+    tryNext();
+  }
+
+  function buildSrc(info){
     var q = [];
     if(info.bvid) q.push('bvid=' + encodeURIComponent(info.bvid));
     else if(info.aid) q.push('aid=' + encodeURIComponent(info.aid));
     q.push('page=' + (info.page && info.page>0 ? info.page : 1));
     q.push('high_quality=1');
-    q.push('danmaku=' + (opts.danmaku ? '1' : '0'));
-    if(opts.muted) q.push('muted=1');
+    q.push('danmaku=1');
     return 'https://player.bilibili.com/player.html?' + q.join('&');
   }
 
   var elInput, elStatus, elTags, elFrameBox, elEmpty, elMeta, elHist, elPlayerCard;
   var curIframe = null;
+  var lastAutoText = null;
+  var resolveToken = 0;
 
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -262,29 +348,27 @@
     elTags.innerHTML = h;
   }
 
-  function readOpts(){
-    return {
-      danmaku: document.getElementById('optDanmaku').checked,
-      muted: document.getElementById('optMuted').checked
-    };
+  function resetPlayer(){
+    if(curIframe){ curIframe.remove(); curIframe = null; }
+    if(elFrameBox) elFrameBox.classList.remove('is-full');
+    document.body.classList.remove('fs-active');
+    if(elEmpty) elEmpty.style.display = '';
+    if(elMeta) elMeta.textContent = '未播放';
+    elTags.innerHTML = '';
+    setStatus('');
   }
 
-  function play(raw){
-    var info = parseInput(raw);
-    if(!info.ok){
-      setStatus('未能识别到有效的 B 站视频，请检查 BV 号 / AV 号 / 链接是否正确。', 'err');
-      elTags.innerHTML = '';
-      return false;
-    }
-    var opts = readOpts();
-    var src = buildSrc(info, opts);
+  function renderPlay(info, rawText){
+    var src = buildSrc(info);
     if(curIframe){ curIframe.remove(); curIframe = null; }
-    if(elEmpty && elEmpty.parentNode) elEmpty.style.display = 'none';
+    if(elEmpty) elEmpty.style.display = 'none';
 
     var fr = document.createElement('iframe');
     fr.src = src;
-    fr.setAttribute('allow','autoplay; fullscreen; encrypted-media; picture-in-picture; fullscreen; clipboard-write');
+    fr.setAttribute('allow','autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write');
     fr.setAttribute('allowfullscreen','');
+    fr.setAttribute('webkitallowfullscreen','');
+    fr.setAttribute('mozallowfullscreen','');
     fr.setAttribute('scrolling','no');
     fr.setAttribute('title','哔哩哔哩视频播放器');
     fr.addEventListener('load', function(){ setStatus('播放器已就绪，正在加载视频…', 'ok'); });
@@ -293,16 +377,41 @@
     curIframe = fr;
 
     var label = info.bvid ? info.bvid : ('av' + info.aid);
-    elMeta.innerHTML = '正在播放 <b>' + esc(label) + '</b>' + (info.page ? ' · 分 P ' + info.page : '') +
-      (opts.danmaku ? ' · 弹幕' : '') + (opts.muted ? ' · 静音' : '');
-    setStatus('已识别并载入视频，点击画面即可播放。', 'ok');
+    elMeta.innerHTML = '正在播放 <b>' + esc(label) + '</b>' + (info.page ? ' · 分 P ' + info.page : '');
+    setStatus('已识别并载入视频，点击画面即可播放；点右下角全屏按钮可全屏自适应观看。', 'ok');
     setTags(info);
-    addHist(label, info.page, raw);
+    addHist(label, info.page, rawText);
 
     if(elPlayerCard && elPlayerCard.scrollIntoView){
       try{ elPlayerCard.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){ elPlayerCard.scrollIntoView(); }
     }
-    return true;
+  }
+
+  function play(raw, isAuto){
+    if(isAuto){
+      if(raw === lastAutoText) return false;
+      lastAutoText = raw;
+    } else {
+      lastAutoText = raw;
+    }
+    var info = extractId(raw);
+    if(info.ok){
+      renderPlay(info, raw);
+      return true;
+    }
+    if(info.shortUrl){
+      var token = ++resolveToken;
+      setStatus('检测到 B 站分享短链，正在联网解析原视频长链与 BV 号…', 'ok');
+      parseShort(info.shortUrl, function(res){
+        if(token !== resolveToken) return; // 输入已变化，丢弃过期结果
+        if(res.ok){ renderPlay(res, raw); }
+        else { setStatus('短链联网解析失败，请检查网络，或改用包含 BV / AV 号的完整链接后重试。', 'err'); }
+      });
+      return true;
+    }
+    setStatus('未能识别到有效的 B 站视频，请检查 BV 号 / AV 号 / 链接是否正确。', 'err');
+    elTags.innerHTML = '';
+    return false;
   }
 
   var HKEY = 'bili_player_history_v1';
@@ -326,7 +435,7 @@
       sp.tabIndex = 0;
       sp.setAttribute('role','button');
       sp.textContent = x.label + (x.page ? ' · P' + x.page : '');
-      sp.addEventListener('click', function(){ elInput.value = x.text || x.label; play(elInput.value); });
+      sp.addEventListener('click', function(){ elInput.value = x.text || x.label; lastAutoText = null; play(elInput.value, false); });
       sp.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); sp.click(); } });
       elHist.appendChild(sp);
     });
@@ -336,9 +445,26 @@
   function tryAutoPlay(){
     clearTimeout(autoTimer);
     autoTimer = setTimeout(function(){
-      var info = parseInput(elInput.value);
-      if(info.ok){ play(elInput.value); }
-    }, 450);
+      var info = extractId(elInput.value);
+      if(info.ok || info.shortUrl){ play(elInput.value, true); }
+    }, 500);
+  }
+
+  // 全屏监听：官方播放器全屏按钮触发后，让网页自适应铺满屏幕
+  function fsElement(){
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+           document.mozFullScreenElement || document.msFullscreenElement || null;
+  }
+  function onFsChange(){
+    var el = fsElement();
+    var active = !!(el && (el === curIframe || el === elFrameBox));
+    document.body.classList.toggle('fs-active', active);
+    if(elFrameBox) elFrameBox.classList.toggle('is-full', active);
+  }
+  function bindFullscreen(){
+    ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(function(ev){
+      document.addEventListener(ev, onFsChange);
+    });
   }
 
   function init(){
@@ -352,27 +478,34 @@
     elHist = document.getElementById('histList');
     elPlayerCard = document.getElementById('playerCard');
 
-    document.getElementById('btnPlay').addEventListener('click', function(){ play(elInput.value); });
+    document.getElementById('btnPlay').addEventListener('click', function(){ play(elInput.value, false); });
     document.getElementById('btnClear').addEventListener('click', function(){
-      elInput.value=''; setStatus(''); elTags.innerHTML='';
+      elInput.value=''; lastAutoText=null; resolveToken++;
+      setStatus(''); resetPlayer();
       elInput.focus();
     });
     var ch = document.getElementById('btnClearHist');
-    function clearH(){ saveHist([]); renderHist(); }
+    function clearH(){
+      saveHist([]); renderHist();
+      resolveToken++; lastAutoText=null;
+      resetPlayer();
+    }
     ch.addEventListener('click', clearH);
     ch.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); clearH(); } });
 
     elInput.addEventListener('keydown', function(e){
-      if((e.ctrlKey || e.metaKey) && e.key==='Enter'){ e.preventDefault(); play(elInput.value); }
+      if((e.ctrlKey || e.metaKey) && e.key==='Enter'){ e.preventDefault(); play(elInput.value, false); }
     });
     elInput.addEventListener('input', tryAutoPlay);
     elInput.addEventListener('paste', tryAutoPlay);
 
+    bindFullscreen();
     renderHist();
   }
 
-  window.parseInput = parseInput;
+  window.parseInput = extractId;
   window.buildSrc = buildSrc;
+  window.scanForId = scanForId;
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
